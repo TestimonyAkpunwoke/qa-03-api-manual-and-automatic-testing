@@ -1,0 +1,9 @@
+.venv/
+.venv_old/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+test-results/
+.DS_Store
