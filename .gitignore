@@ -1,9 +1,29 @@
+
+# Node.js dependencies
+node_modules/
+
+# Python virtual environments
 .venv/
 .venv_old/
+
+# Python generated files
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Test results and reports
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Coverage
 .coverage
 htmlcov/
-test-results/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# macOS
 .DS_Store

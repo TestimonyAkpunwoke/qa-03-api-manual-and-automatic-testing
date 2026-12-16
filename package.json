@@ -1,0 +1,37 @@
+
+{
+  "name": "qa-03-api-manual-and-automatic-testing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Manual and automated API testing project using Postman, Playwright and TypeScript.",
+  "scripts": {
+    "test": "playwright test",
+    "test:api": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "test:ci": "npm run typecheck && npm run test:api",
+    "report": "playwright show-report"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TestimonyAkpunwoke/qa-03-api-manual-and-automatic-testing.git"
+  },
+  "keywords": [
+    "api-testing",
+    "software-testing",
+    "quality-assurance",
+    "playwright",
+    "typescript",
+    "postman"
+  ],
+  "author": "Testimony Akpunwoke",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/TestimonyAkpunwoke/qa-03-api-manual-and-automatic-testing/issues"
+  },
+  "homepage": "https://github.com/TestimonyAkpunwoke/qa-03-api-manual-and-automatic-testing#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}
