@@ -1,4 +1,3 @@
-
 import { test as base } from '@playwright/test';
 import { getBasicAuthHeader } from '../helpers/auth';
 
@@ -19,35 +18,49 @@ export const test = base.extend<ApiFixtures>({
     });
 
     const authHeader = getBasicAuthHeader();
+    const cleanupErrors: string[] = [];
 
     for (const bookingId of bookingIds) {
-      // Check whether the booking still exists.
-      const getResponse = await request.get(`/booking/${bookingId}`);
+      try {
+        // Check whether the booking still exists.
+        const getResponse = await request.get(`/booking/${bookingId}`);
 
-      if (getResponse.status() === 404) {
-        continue;
-      }
+        if (getResponse.status() === 404) {
+          continue;
+        }
 
-      if (getResponse.status() !== 200) {
-        throw new Error(
-          `Could not verify booking ${bookingId} before cleanup. ` +
-          `Received HTTP ${getResponse.status()}.`,
+        if (getResponse.status() !== 200) {
+          throw new Error(
+            `GET returned HTTP ${getResponse.status()}.`,
+          );
+        }
+
+        // Delete only if the booking still exists.
+        const deleteResponse = await request.delete(`/booking/${bookingId}`, {
+          headers: {
+            Authorization: authHeader,
+          },
+        });
+
+        if (![201, 404].includes(deleteResponse.status())) {
+          throw new Error(
+            `DELETE returned HTTP ${deleteResponse.status()}.`,
+          );
+        }
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : String(error);
+
+        cleanupErrors.push(
+          `Booking ${bookingId}: ${message}`,
         );
       }
+    }
 
-      // Delete only if the booking still exists.
-      const deleteResponse = await request.delete(`/booking/${bookingId}`, {
-        headers: {
-          Authorization: authHeader,
-        },
-      });
-
-      if (![201, 404].includes(deleteResponse.status())) {
-        throw new Error(
-          `Cleanup failed for booking ${bookingId}. ` +
-          `Received HTTP ${deleteResponse.status()}.`,
-        );
-      }
+    if (cleanupErrors.length > 0) {
+      throw new Error(
+        `Booking cleanup failed:\n${cleanupErrors.join('\n')}`,
+      );
     }
   },
 });

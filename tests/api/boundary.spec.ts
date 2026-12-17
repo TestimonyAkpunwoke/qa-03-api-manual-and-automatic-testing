@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures/api.fixture';
 import { createValidBooking } from '../helpers/booking-data';
 
-test('POST /booking - investigate invalid data types', async ({
+test('POST /booking - characterise invalid data type handling', async ({
   request,
   registerBookingForCleanup,
 }) => {
@@ -12,19 +12,18 @@ test('POST /booking - investigate invalid data types', async ({
     }),
   });
 
+  expect(response.status()).toBe(200);
+
   const body = await response.json();
 
-  if (typeof body.bookingid === 'number') {
-    registerBookingForCleanup(body.bookingid);
-  }
+  expect(typeof body.bookingid).toBe('number');
+  registerBookingForCleanup(body.bookingid);
 
-  console.log('Invalid types response:', response.status(), body);
-
-  // Characterisation: observe API behaviour without approving it.
-  expect([200, 400, 500]).toContain(response.status());
+  expect(body.booking.totalprice).toBeNull();
+  expect(body.booking.depositpaid).toBe(true);
 });
 
-test('POST /booking - investigate reversed booking dates', async ({
+test('POST /booking - characterise reversed booking date handling', async ({
   request,
   registerBookingForCleanup,
 }) => {
@@ -37,18 +36,18 @@ test('POST /booking - investigate reversed booking dates', async ({
     }),
   });
 
+  expect(response.status()).toBe(200);
+
   const body = await response.json();
 
-  if (typeof body.bookingid === 'number') {
-    registerBookingForCleanup(body.bookingid);
-  }
+  expect(typeof body.bookingid).toBe('number');
+  registerBookingForCleanup(body.bookingid);
 
-  console.log('Reversed dates response:', response.status(), body);
-
-  expect([200, 400, 500]).toContain(response.status());
+  expect(body.booking.bookingdates.checkin).toBe('2027-01-15');
+  expect(body.booking.bookingdates.checkout).toBe('2027-01-10');
 });
 
-test('POST /booking - investigate negative booking price', async ({
+test('POST /booking - characterise negative price handling', async ({
   request,
   registerBookingForCleanup,
 }) => {
@@ -58,18 +57,17 @@ test('POST /booking - investigate negative booking price', async ({
     }),
   });
 
+  expect(response.status()).toBe(200);
+
   const body = await response.json();
 
-  if (typeof body.bookingid === 'number') {
-    registerBookingForCleanup(body.bookingid);
-  }
+  expect(typeof body.bookingid).toBe('number');
+  registerBookingForCleanup(body.bookingid);
 
-  console.log('Negative price response:', response.status(), body);
-
-  expect([200, 400, 500]).toContain(response.status());
+  expect(body.booking.totalprice).toBe(-500);
 });
 
-test('POST /booking - investigate empty guest names', async ({
+test('POST /booking - characterise empty guest name handling', async ({
   request,
   registerBookingForCleanup,
 }) => {
@@ -80,13 +78,13 @@ test('POST /booking - investigate empty guest names', async ({
     }),
   });
 
+  expect(response.status()).toBe(200);
+
   const body = await response.json();
 
-  if (typeof body.bookingid === 'number') {
-    registerBookingForCleanup(body.bookingid);
-  }
+  expect(typeof body.bookingid).toBe('number');
+  registerBookingForCleanup(body.bookingid);
 
-  console.log('Empty names response:', response.status(), body);
-
-  expect([200, 400, 500]).toContain(response.status());
+  expect(body.booking.firstname).toBe('');
+  expect(body.booking.lastname).toBe('');
 });
