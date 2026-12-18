@@ -12,6 +12,7 @@
 | Programming Language | TypeScript |
 | Execution Environment | macOS, Node.js |
 | Report Type | Manual and Automated Test Execution |
+| Latest Execution | 18 December 2026 |
 
 ## 2. Testing Objectives
 
@@ -56,17 +57,19 @@ A total of 20 manual API test cases were executed using Postman.
 
 ## 4. Automated Test Execution Summary
 
-The Playwright API automation suite currently contains 12 tests.
+The Playwright API automation suite currently contains 19 automated cases.
 
-Latest local execution:
+### Latest successful local execution
 
 | Metric | Result |
 |---|---:|
-| Total tests | 12 |
-| Passed | 12 |
+| Total automated tests | 19 |
+| Passed | 19 |
 | Failed | 0 |
-| Execution duration | 13.9 seconds |
+| Execution duration | 2.2 minutes |
 | TypeScript type checking | Passed |
+| Playwright workers | 1 |
+| Retries | 0 |
 
 Command executed:
 
@@ -78,15 +81,24 @@ The command performs TypeScript type checking before executing the API automatio
 
 ### Automated test inventory
 
-| Test File | Test Coverage |
-|---|---|
-| `auth.spec.ts` | Valid authentication |
-| `booking-crud.spec.ts` | Create, read, PUT, PATCH, verification and deletion |
-| `booking-details.spec.ts` | Retrieve existing booking |
-| `booking.spec.ts` | Retrieve booking identifiers |
-| `boundary.spec.ts` | Invalid types, reversed dates, negative price and empty names |
-| `negative.spec.ts` | Nonexistent booking, missing authentication and invalid credentials |
-| `ping.spec.ts` | API health check |
+| Test File | Test Count | Test Coverage |
+|---|---:|---|
+| `auth.spec.ts` | 1 | Valid authentication |
+| `booking-crud.spec.ts` | 1 | Create, read, PUT, PATCH, verification and deletion |
+| `booking-details.spec.ts` | 1 | Retrieve existing booking and validate response fields |
+| `booking.spec.ts` | 1 | Retrieve booking identifiers |
+| `boundary.spec.ts` | 6 | Incomplete data, invalid date format, invalid types, reversed dates, negative price and empty names |
+| `negative.spec.ts` | 8 | Nonexistent booking, missing authentication, invalid authentication and invalid credentials |
+| `ping.spec.ts` | 1 | API health check |
+| **Total** | **19** | |
+
+### Regression test maintenance
+
+During the latest full regression run, the booking-details test initially failed because the selected existing booking did not contain the optional `additionalneeds` field.
+
+The assertion was adjusted to validate the field's type when present rather than assuming it must always exist.
+
+The isolated test subsequently passed, followed by a successful full regression run of all 19 tests.
 
 ## 5. Exploratory Testing Findings
 
@@ -139,13 +151,35 @@ Observed response:
 
 ### Finding 5: Incomplete booking data produced a server error
 
-**Scenario:** A booking request was submitted with incomplete data.
+**Scenario:** A booking request was submitted with only the following fields:
+
+```json
+{
+  "firstname": "Testimony",
+  "totalprice": 250,
+  "depositpaid": true
+}
+```
 
 Observed response:
 
 - HTTP 500.
 
 **Potential risk:** Invalid client input may be causing an unhandled server-side exception instead of a controlled validation response.
+
+The automated test characterises the observed HTTP 500 response. It does not assume a particular error response body.
+
+### Finding 6: Invalid date format accepted
+
+**Scenario:** Booking dates were supplied in `DD-MM-YYYY` format instead of `YYYY-MM-DD`.
+
+Observed response:
+
+- HTTP 200.
+- The API accepted the request.
+- The checkout date was returned as `0NaN-aN-aN`.
+
+**Potential risk:** Invalid date parsing may result in corrupted or unusable booking-date values.
 
 These findings are observations from the public demonstration API. They are potential quality concerns, not confirmed production defects without an agreed API contract and business requirements.
 
@@ -163,6 +197,8 @@ During execution, the following behaviours were encountered:
 
 The automated framework uses dynamically generated booking identifiers and a cleanup fixture to reduce test-data pollution.
 
+The Playwright configuration uses one worker and zero retries. This is deliberate because the public demonstration API has shared, potentially unstable test data. Sequential execution reduces the risk of concurrent test-data interference, while zero retries ensures intermittent failures are not silently hidden.
+
 ## 7. Scope Limitations
 
 - The underlying database is not directly accessible.
@@ -170,25 +206,38 @@ The automated framework uses dynamically generated booking identifiers and a cle
 - The public demonstration service may reset or modify its data.
 - The API's implementation and validation rules may differ from a production booking system.
 - The boundary tests characterise observed behaviour rather than enforce unverified business rules.
+- The current report records local automation results; remote CI verification must be recorded separately after checking the corresponding GitHub Actions run.
 
 ## 8. Overall Assessment
 
-The project demonstrates functional API testing, authentication testing, CRUD verification, negative testing, boundary testing and automated regression execution.
+The project demonstrates:
+
+- Manual API testing with Postman.
+- Automated API testing with Playwright Test and TypeScript.
+- Authentication and authorization testing.
+- CRUD lifecycle verification.
+- Negative testing.
+- Boundary and input-validation testing.
+- Response assertions and data-integrity checks.
+- Automated test-data cleanup.
+- TypeScript validation and regression execution.
+
+The latest local execution completed with 19 passing tests and no failures.
 
 The most significant observations concern input validation and handling of incomplete requests.
 
-The current automation suite provides a repeatable baseline for checking API behaviour. Further improvements should focus on response schema validation, explicit API contract expectations, broader negative coverage and verified CI execution.
+The current automation suite provides a repeatable baseline for checking API behaviour. Further improvements should focus on explicit API contract expectations, response schema validation, database-level testing and verified CI execution.
 
 ## 9. Recommended Next Improvements
 
 1. Establish expected validation rules for booking fields.
-2. Add response schema and data-type assertions.
-3. Automate the remaining manual scenarios.
-4. Improve negative test coverage for authentication and incomplete payloads.
-5. Verify the GitHub Actions workflow on the remote repository.
+2. Add response schema and data-type assertions where appropriate.
+3. Review API security coverage and authorization behaviour.
+4. Perform a separate database testing exercise using a locally controlled database.
+5. Verify the GitHub Actions workflow after pushing the latest changes.
 6. Preserve execution reports and relevant evidence.
-7. Consider a separate database testing exercise using a locally controlled database.
+7. Complete final project documentation and retrospective.
 
 ---
 
-**Report status:** Initial project execution report. Update it whenever the test suite or manual test results materially change.
+**Report status:** Updated following the 19-test successful local regression execution on 18 December 2026.
