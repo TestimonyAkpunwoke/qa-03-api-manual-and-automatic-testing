@@ -2,24 +2,24 @@
 
 A practical API testing project combining manual testing with Postman and automated API testing using Playwright and TypeScript.
 
-## Project Overview
+## 1. Project Overview
 
-This project demonstrates a structured approach to API quality assurance, covering functional testing, authentication, CRUD operations, negative scenarios, boundary testing and automated regression checks.
+This project demonstrates a structured approach to API quality assurance using the [Restful Booker API](https://restful-booker.herokuapp.com/) as the system under test.
 
-The project uses the [Restful Booker API](https://restful-booker.herokuapp.com/) as its system under test.
+The project covers functional API testing, authentication and authorization, CRUD operations, negative testing, boundary testing, automated regression testing, and continuous integration.
 
 ### Objectives
 
 - Design and execute manual API test cases.
-- Validate API endpoints, HTTP responses and response payloads.
+- Validate API endpoints, HTTP responses, and response payloads.
 - Test authentication and authorization behaviour.
-- Verify Create, Read, Update and Delete operations.
+- Verify Create, Read, Update, and Delete operations.
 - Investigate negative and boundary scenarios.
 - Build a reusable API automation framework.
 - Integrate automated tests into a GitHub Actions CI workflow.
-- Document test findings, limitations and quality risks.
+- Maintain test documentation, traceability, execution evidence, and quality findings.
 
-## Technology Stack
+## 2. Technology Stack
 
 | Technology | Purpose |
 |---|---|
@@ -31,7 +31,7 @@ The project uses the [Restful Booker API](https://restful-booker.herokuapp.com/)
 | Git and GitHub | Version control |
 | GitHub Actions | Continuous integration |
 
-## Project Structure
+## 3. Project Structure
 
 ```text
 qa-03-api-manual-and-automatic-testing/
@@ -66,11 +66,13 @@ qa-03-api-manual-and-automatic-testing/
 └── tsconfig.json
 ```
 
-## Manual API Testing
+## 4. Manual API Testing
 
 Manual API testing was performed using Postman.
 
-The test scenarios cover:
+A total of **20 manual API test cases** were designed and executed.
+
+### Test coverage
 
 - API health checks.
 - Authentication with valid and invalid credentials.
@@ -78,54 +80,83 @@ The test scenarios cover:
 - Booking creation.
 - Full booking updates using PUT.
 - Partial booking updates using PATCH.
-- Booking deletion.
+- Booking deletion and deletion verification.
 - Missing and invalid authentication.
 - Nonexistent booking identifiers.
-- Invalid data types and boundary conditions.
-
-**Manual test coverage:** 20 test cases.
+- Incomplete request payloads.
+- Invalid data types and date formats.
+- Reversed booking dates.
+- Negative prices and empty guest names.
 
 The Postman collection and environment are maintained in the `postman/` directory.
 
-## Automated API Testing
+## 5. Automated API Testing
 
-Automated tests are implemented using Playwright Test and TypeScript.
+Automated tests were implemented using Playwright Test and TypeScript.
 
 ### Automated test coverage
 
-| Test file | Coverage |
-|---|---|
-| `ping.spec.ts` | API health check |
-| `auth.spec.ts` | Valid authentication |
-| `booking.spec.ts` | Retrieve booking identifiers |
-| `booking-details.spec.ts` | Retrieve an existing booking |
-| `booking-crud.spec.ts` | Complete CRUD lifecycle |
-| `negative.spec.ts` | Negative authentication and resource scenarios |
-| `boundary.spec.ts` | Invalid data types, reversed dates, negative prices and empty names |
+| Test file | Test count | Coverage |
+|---|---:|---|
+| `ping.spec.ts` | 1 | API health check |
+| `auth.spec.ts` | 1 | Valid authentication |
+| `booking.spec.ts` | 1 | Retrieve booking identifiers |
+| `booking-details.spec.ts` | 1 | Retrieve an existing booking and validate response fields |
+| `booking-crud.spec.ts` | 1 | Create, read, PUT, PATCH, verify and delete a booking |
+| `negative.spec.ts` | 8 | Nonexistent booking, missing authentication, invalid authentication and invalid credentials |
+| `boundary.spec.ts` | 6 | Incomplete data, invalid date format, invalid data types, reversed dates, negative prices and empty guest names |
+| **Total** | **19** | |
 
-**Current automated suite:** 12 tests.
+**Current automated suite: 19 test cases.**
+
+All 20 original manual test scenarios have corresponding automated coverage. Some manual scenarios are covered within a single end-to-end automated test.
 
 ### Framework design
 
 The automation framework uses:
 
 - **Playwright fixtures:** Shared test setup and automatic cleanup of registered test data.
-- **Authentication helper:** Reusable Basic Authentication header generation.
+- **Authentication helpers:** Reusable Basic Authentication header generation, including invalid credentials for negative testing.
 - **Booking data builder:** Reusable booking payloads with support for scenario-specific overrides.
-- **Playwright assertions:** Validation of HTTP status codes and response data.
+- **Playwright assertions:** Validation of HTTP status codes, response properties, data types, and data integrity.
 - **TypeScript strict checking:** Early detection of type-related errors.
+- **Sequential execution:** One worker and zero retries to reduce interference when testing against a shared public demonstration API.
 
-## Running the Tests
+### CRUD lifecycle verification
+
+The automated CRUD test verifies the complete booking lifecycle:
+
+1. Create a booking.
+2. Retrieve the newly created booking.
+3. Verify the returned data.
+4. Perform a full update using PUT.
+5. Retrieve the booking and verify the updated values.
+6. Perform a partial update using PATCH.
+7. Verify that the intended field changed and other fields remained unchanged.
+8. Delete the booking.
+9. Verify that the deleted booking returns HTTP 404.
+
+### Latest local execution
+
+| Metric | Result |
+|---|---:|
+| Automated test cases | 19 |
+| Passed | 19 |
+| Failed | 0 |
+| Execution duration | 2.2 minutes |
+| TypeScript type checking | Passed |
+
+**Execution date:** 18 December 2026.
+
+## 6. Running the Tests
 
 ### Prerequisites
 
-- Node.js 24 or compatible supported version.
+- Node.js 24 or a compatible supported version.
 - npm.
 - Git.
 
-### Installation
-
-Clone the repository:
+### Clone the repository
 
 ```bash
 git clone https://github.com/TestimonyAkpunwoke/qa-03-api-manual-and-automatic-testing.git
@@ -133,7 +164,7 @@ git clone https://github.com/TestimonyAkpunwoke/qa-03-api-manual-and-automatic-t
 cd qa-03-api-manual-and-automatic-testing
 ```
 
-Install dependencies:
+### Install dependencies
 
 ```bash
 npm ci
@@ -157,7 +188,7 @@ npm run typecheck
 npm run test:ci
 ```
 
-This command runs TypeScript type checking followed by the Playwright API test suite.
+This command performs TypeScript type checking before executing the Playwright API test suite.
 
 ### View the HTML report
 
@@ -165,66 +196,99 @@ This command runs TypeScript type checking followed by the Playwright API test s
 npm run report
 ```
 
-## Continuous Integration
+## 7. Continuous Integration
 
-GitHub Actions is configured to execute the automated quality checks on:
+GitHub Actions is configured to execute automated quality checks on:
 
 - Pushes to the `main` branch.
 - Pull requests targeting the `main` branch.
 
-The workflow:
+The workflow performs the following steps:
 
 1. Checks out the repository.
 2. Sets up Node.js.
 3. Installs dependencies using `npm ci`.
 4. Runs TypeScript type checking.
-5. Executes API automation tests.
+5. Executes the API automation suite.
 6. Uploads available Playwright reports as workflow artifacts.
 
 Workflow configuration:
 
 `.github/workflows/tests.yml`
 
-## Exploratory and Boundary Testing Findings
+**CI verification:** The latest pushed commit completed successfully in GitHub Actions.
 
-During exploratory testing, the API accepted several unusual or invalid input values.
+## 8. Exploratory and Boundary Testing Findings
 
-Observed behaviours include:
+Exploratory testing was performed to investigate how the API handles incomplete, malformed, and unusual input values.
+
+The following behaviours were observed:
 
 | Scenario | Observed behaviour |
 |---|---|
+| Incomplete booking payload | HTTP 500 response |
 | String supplied as booking price | Request accepted; returned price was `null` |
 | String supplied as deposit status | Request accepted; returned value was `true` |
+| Invalid date format | Request accepted; checkout date returned as `0NaN-aN-aN` |
 | Checkout before check-in | Reversed dates accepted |
 | Negative booking price | Negative value accepted |
 | Empty guest names | Empty strings accepted |
 
-These observations indicate potential input-validation weaknesses.
+### Quality observations
 
-They should not automatically be classified as confirmed defects without an agreed API contract or business rules defining the expected behaviour.
+These behaviours indicate potential input-validation and data-integrity concerns.
 
-The automated boundary tests currently characterise the API's responses; they do not assert that accepting these values is correct.
+However, they are treated as observed behaviours rather than confirmed defects because the expected validation rules must be established through an agreed API contract and business requirements.
 
-## Scope and Limitations
+The automated boundary tests characterise the current API behaviour. They do not assume that accepting invalid input is correct.
 
-- Testing is performed against the public Restful Booker demonstration API.
+Further details are available in:
+
+- `docs/test-execution-and-findings.md`
+- `docs/test-traceability-matrix.md`
+
+## 9. Test Traceability
+
+The project maintains traceability between the original 20 manual test cases and the automated Playwright tests.
+
+| Metric | Result |
+|---|---:|
+| Original manual test cases | 20 |
+| Manual scenarios mapped to automation | 20 |
+| Manual scenarios not yet automated | 0 |
+| Manual-to-automation traceability | 100% |
+| Independent automated test cases | 19 |
+| Additional automated scenarios | 5 |
+
+The 100% traceability figure represents manual scenarios mapped to automation. It does not mean that 20 separate Playwright tests exist.
+
+The CRUD lifecycle test, for example, covers multiple manual scenarios within one automated test.
+
+See `docs/test-traceability-matrix.md` for the detailed mapping.
+
+## 10. Scope and Limitations
+
+- Testing was performed against the public Restful Booker demonstration API.
 - The demonstration service may change or reset its data.
-- Booking identifiers are therefore obtained dynamically where possible.
+- Booking identifiers are obtained dynamically where possible.
 - The underlying application database is not directly accessible through the public API.
-- Database-level verification is outside the current project scope.
+- Database-level verification is outside the current API project's scope.
 - API behaviour may differ from that of a production booking platform.
+- Boundary tests characterise observed behaviour rather than enforce unverified business rules.
 
-## Future Improvements
+## 11. Future Improvements
 
-- Expand automated test coverage.
-- Improve response schema validation.
-- Add more detailed test data and error-handling strategies.
-- Establish explicit API contract expectations for boundary scenarios.
-- Add manual-to-automated test traceability.
-- Verify CI execution and report publication on GitHub.
-- Conduct a separate database testing exercise.
+Further improvements include:
 
-## Author
+1. Introduce explicit API response-schema validation.
+2. Establish expected validation rules for booking fields.
+3. Expand security and authorization testing.
+4. Perform a separate database testing exercise using a locally controlled database.
+5. Improve API contract and business-rule verification.
+6. Preserve execution reports and relevant test evidence.
+7. Complete the final project retrospective.
+
+## 12. Author
 
 **Testimony Akpunwoke**
 
@@ -233,4 +297,4 @@ The automated boundary tests currently characterise the API's responses; they do
 
 ---
 
-*This project is part of a practical software quality engineering portfolio focused on API testing, automation, test architecture and continuous integration.*
+*This project is part of a practical software quality engineering portfolio focused on API testing, automation, test architecture, test strategy, and continuous integration.*
